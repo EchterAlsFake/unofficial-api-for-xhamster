@@ -19,7 +19,22 @@ headers = {
 }
 
 
-def extractor_videos(html_content: str, base_url: str = "https://xhamster.com") -> list[dict[str, str]]:
+def _video_card(item: dict, url: str) -> dict:
+    fields = {
+        "url": url,
+        "video_id": item.get("id"),
+        "title": item.get("title"),
+        "duration": item.get("duration"),
+        "thumbnail": item.get("imageURL") or item.get("thumbURL"),
+        "preview_video": item.get("trailerURL") or item.get("trailerFallbackUrl"),
+        "preview_thumbnail": item.get("previewThumbURL"),
+        "created_timestamp": item.get("created"),
+        "views": item.get("views"),
+    }
+    return {k: v for k, v in fields.items() if v is not None}
+
+
+def extractor_videos(html_content: str, base_url: str = "https://xhamster.com") -> list[dict]:
     parser = LexborHTMLParser(html_content)
     stuff = []
 
@@ -59,15 +74,7 @@ def extractor_videos(html_content: str, base_url: str = "https://xhamster.com") 
                 if url in seen:
                     continue
                 seen.add(url)
-                stuff.append({
-                    "url": url,
-                    "video_id": str(item["id"]) if item.get("id") is not None else None,
-                    "title": item.get("title"),
-                    "duration": str(item["duration"]) if item.get("duration") is not None else None,
-                    "thumbnail": item.get("imageURL") or item.get("thumbURL"),
-                    "preview_video": item.get("trailerURL"),
-                    "views": str(item["views"]) if item.get("views") is not None else None,
-                })
+                stuff.append(_video_card(item, url))
             return stuff
 
         # For search, channels, creators, categories: collect all video listing rows
@@ -104,15 +111,7 @@ def extractor_videos(html_content: str, base_url: str = "https://xhamster.com") 
                 if url in seen:
                     continue
                 seen.add(url)
-                stuff.append({
-                    "url": url,
-                    "video_id": str(item["id"]) if item.get("id") is not None else None,
-                    "title": item.get("title"),
-                    "duration": str(item["duration"]) if item.get("duration") is not None else None,
-                    "thumbnail": item.get("imageURL") or item.get("thumbURL"),
-                    "preview_video": item.get("trailerURL"),
-                    "views": str(item["views"]) if item.get("views") is not None else None,
-                })
+                stuff.append(_video_card(item, url))
 
         if stuff:
             return stuff

@@ -1,3 +1,8 @@
+# 3.1.0 — 2026-12-24
+
+- Use the same metadata for both listing formats. Read the title, duration, thumbnail, preview, publication timestamp and views from the listing when available. Numeric IDs, durations and view counts now keep their original JSON types.
+- Requires `eaf-base-api>=5.1.0`.
+
 # 3.0.0
 
 Release 3.0.0
